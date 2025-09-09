@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Happy Birthday</title>
+
+  <!-- CSS -->
+  <style>
+    /* Import font đẹp */
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      text-align: center;
+      background: #fff0f6;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+
+    /* Tiêu đề */
+    h2 {
+      color: #d63384;
+      font-weight: 600;
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    /* Ảnh xem trước & ảnh chọn */
+    #preview img,
+    #chosenImages img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin: 10px;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+    }
+
+    /* Lời chúc */
+    #message {
+      font-size: 18px;
+      line-height: 1.6;
+      max-width: 700px;
+      margin: 20px auto;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      padding: 0 10px;
+    }
+
+    /* Nút */
+    button {
+      padding: 12px 24px;
+      border: none;
+      background: #ff4d6d;
+      color: white;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #d63384;
+    }
+
+    /* Thanh nhạc */
+    #musicPlayer {
+      margin-top: 20px;
+      width: 280px;
+      border-radius: 12px;
+    }
+
+    /* Responsive cho điện thoại */
+    @media (max-width: 768px) {
+      #preview img,
+      #chosenImages img {
+        width: 110px;
+        height: 110px;
+      }
+
+      #message {
+        font-size: 16px;
+      }
+
+      #musicPlayer {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Màn chọn ảnh + nhập tên -->
+  <div id="screen">
+    <h2>Chọn 3 ảnh xinh nhất của bạn và nhập tên 💌</h2>
+
+    <input type="file" id="imageInput" accept="image/*" multiple>
+    <div id="preview"></div>
+
+    <input type="text" id="passwordInput" placeholder="Tên của người nhận">
+    <br>
+    <button id="openGiftBtn">Mở quà 🎁</button>
+  </div>
+
+  <!-- Màn 3: Bất ngờ -->
+  <div id="screen3" style="display: none;">
+    <h2>Bất ngờ 🎉</h2>
+    <div id="chosenImages"></div>
+    <p id="message"></p>
+
+    <!-- Thanh nhạc -->
+    <audio id="musicPlayer" controls>
+      <source src="assets/audio/2.mp3" type="audio/mpeg">
+      Trình duyệt của bạn không hỗ trợ audio.
+    </audio>
+  </div>
+
+  <!-- JS -->
+  <script>
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+    const passwordInput = document.getElementById('passwordInput');
+    const openGiftBtn = document.getElementById('openGiftBtn');
+    const musicPlayer = document.getElementById('musicPlayer');
+    let chosenFiles = [];
+
+    // Xem trước ảnh
+    imageInput.addEventListener('change', () => {
+      const files = Array.from(imageInput.files);
+
+      if (files.length > 3) {
+        alert('Vui lòng chọn tối đa 3 ảnh!');
+        imageInput.value = '';
+        preview.innerHTML = '';
+        chosenFiles = [];
+        return;
+      }
+
+      chosenFiles = files;
+      preview.innerHTML = '';
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          preview.appendChild(img);
+          setTimeout(() => { img.style.opacity = '1'; }, 50);
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Mở quà
+    openGiftBtn.addEventListener('click', () => {
+      const name = passwordInput.value.trim();
+
+      if (chosenFiles.length !== 3) {
+        alert('Vui lòng chọn đủ 3 ảnh!');
+        return;
+      }
+
+      if (name === "") {
+        alert('Vui lòng nhập tên người nhận!');
+        return;
+      }
+
+      // Hiện màn 3
+      document.getElementById('screen').style.display = 'none';
+      const screen3 = document.getElementById('screen3');
+      screen3.style.display = 'block';
+
+      // Hiển thị ảnh
+      const chosenImagesDiv = document.getElementById('chosenImages');
+      chosenImagesDiv.innerHTML = '';
+      chosenFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          chosenImagesDiv.appendChild(img);
+          setTimeout(() => { img.style.opacity = '1'; }, 100);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Lời chúc (thay "em" bằng tên)
+      const message = document.getElementById('message');
+      const baseMessage =
+        "Chúc {name} sinh nhật thật hạnh phúc, ngập tràn nụ cười và yêu thương. " +
+        "Mỗi ngày của {name} đều là niềm vui, chúc sinh nhật này cũng ngập tràn hạnh phúc. " +
+        "Tuổi mới rực rỡ như nụ cười của {name}, sinh nhật vui vẻ nhé. " +
+        "Chúc {name} luôn xinh đẹp, vui vẻ và mọi điều tốt đẹp sẽ đến bên {name}. " +
+        "Chúc {name} tuổi mới ngập tràn may mắn, yêu thương và những khoảnh khắc ngọt ngào. " +
+        "Hãy cười thật tươi, tận hưởng từng khoảnh khắc. " +
+        "Chúc sinh nhật {name} luôn thật đặc biệt như chính em 💖🎂✨";
+
+      message.innerText = baseMessage.replaceAll("{name}", name);
+      setTimeout(() => { message.style.opacity = '1'; }, 500);
+
+      // Tự động phát nhạc
+      musicPlayer.play().catch(e => console.log("Autoplay bị chặn:", e));
+    });
+  </script>
+</body>
+</html>
